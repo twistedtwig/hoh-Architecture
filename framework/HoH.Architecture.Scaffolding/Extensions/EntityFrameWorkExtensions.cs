@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -6,22 +6,31 @@ namespace HoH.Architecture.scaffolding.Extensions
 {
     public static class EntityFrameWorkExtensions
     {
+        /// <summary>
+        /// Applies pending migrations, or creates the schema when the context has no migrations.
+        /// Does nothing when <typeparamref name="TDb"/> is not registered.
+        /// </summary>
         public static void CreateDatabaseRunMigrations<TDb>(this IApplicationBuilder app) where TDb : DbContext
         {
-            using var serviceScope = app.ApplicationServices.GetService<IServiceScopeFactory>().CreateScope();
-            var dbContext = serviceScope.ServiceProvider.GetService<TDb>();
-            var dbCreated = dbContext?.Database.EnsureCreated();
+            app.ApplicationServices.CreateDatabaseRunMigrations<TDb>();
+        }
 
-            dbContext.Database.GetPendingMigrations();
-            if (dbCreated.HasValue && !dbCreated.Value)
+        public static void CreateDatabaseRunMigrations<TDb>(this IServiceProvider serviceProvider) where TDb : DbContext
+        {
+            using var serviceScope = serviceProvider.GetRequiredService<IServiceScopeFactory>().CreateScope();
+            var dbContext = serviceScope.ServiceProvider.GetService<TDb>();
+            if (dbContext == null)
             {
-                // Check and apply pending migrations
-                var pendingMigrations = dbContext.Database.GetPendingMigrations();
-                if (pendingMigrations.Any())
-                {
-                    dbContext.Database.Migrate();
-                }
+                return;
             }
+
+            if (dbContext.Database.IsRelational() && dbContext.Database.GetMigrations().Any())
+            {
+                dbContext.Database.Migrate();
+                return;
+            }
+
+            dbContext.Database.EnsureCreated();
         }
     }
 }

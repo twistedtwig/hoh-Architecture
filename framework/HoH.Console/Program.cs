@@ -7,7 +7,7 @@ Console.WriteLine("Hello, World!");
 
 var services = new ServiceCollection();
 
-services.AddOptions<HohArchitectureOptions>().Configure(options => options.EnableSensitiveDataLogging = false);
+services.AddOptions<HohArchitectureOptions>().Configure(options => options.RunLoggingMigrationsOnStartup = false);
 
 services
     .AddDbContext<LoggingDbContext>(builder =>

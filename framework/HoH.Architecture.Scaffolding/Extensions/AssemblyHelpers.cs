@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using HoH.Architecture.CQRS.Command;
 using HoH.Architecture.CQRS.Query;
@@ -18,31 +18,39 @@ namespace HoH.Architecture.scaffolding.Extensions
             Register(serviceCollection, typeof(ICommandHandler<>), lifetime, assemblies);
         }
 
-        private static void Register(IServiceCollection serviceCollection, Type baseInterface, ServiceLifetime lifetime = ServiceLifetime.Scoped, params Assembly[] assemblies)
+        private static void Register(IServiceCollection serviceCollection, Type handlerInterface, ServiceLifetime lifetime, params Assembly[] assemblies)
         {
-            var types = assemblies.SelectMany(a => a.GetTypes());
-
-            var data = types
-                .Where(t => t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == baseInterface))
-                .Select(t => new { assignedType = t, serviceTypes = t.GetInterfaces().ToList() })
-                .ToList();
-
-            foreach (var item in data)
+            if (!Enum.IsDefined(lifetime))
             {
-                foreach (var i in item.serviceTypes)
-                {
-                    switch (lifetime)
-                    {
-                        case ServiceLifetime.Scoped:
-                            serviceCollection.TryAddScoped(i, item.assignedType);
-                            break;
+                throw new ArgumentOutOfRangeException(nameof(lifetime), lifetime, null);
+            }
 
-                        case ServiceLifetime.Singleton:
-                        case ServiceLifetime.Transient:
-                        default:
-                            throw new ArgumentOutOfRangeException(nameof(lifetime), lifetime, null);
-                    }
+            var handlerTypes = assemblies
+                .Distinct()
+                .SelectMany(FindLoadableTypes)
+                .Where(type => type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false });
+
+            foreach (var handlerType in handlerTypes)
+            {
+                var serviceTypes = handlerType.GetInterfaces()
+                    .Where(serviceType => serviceType.IsGenericType && serviceType.GetGenericTypeDefinition() == handlerInterface);
+
+                foreach (var serviceType in serviceTypes)
+                {
+                    serviceCollection.TryAdd(new ServiceDescriptor(serviceType, handlerType, lifetime));
                 }
+            }
+        }
+
+        private static IEnumerable<Type> FindLoadableTypes(Assembly assembly)
+        {
+            try
+            {
+                return assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException exception)
+            {
+                return exception.Types.OfType<Type>();
             }
         }
     }
