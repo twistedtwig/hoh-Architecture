@@ -8,7 +8,8 @@ namespace HoH.Architecture.CQRS.Logging
     /// <summary>
     /// Serialises commands and queries for logging, replacing any member marked with
     /// <see cref="SensitiveDataAttribute"/> with <see cref="RedactedValue"/>.
-    /// Deserialising with <see cref="Options"/> leaves redacted members at their default value.
+    /// Deserialising with <see cref="Options"/> ignores redacted members, leaving them at their initial value
+    /// (constructor parameters receive their default value).
     /// </summary>
     public static class SensitiveDataJsonSerializer
     {
@@ -66,6 +67,7 @@ namespace HoH.Architecture.CQRS.Logging
 
                 var converterType = typeof(RedactingJsonConverter<>).MakeGenericType(propertyInfo.PropertyType);
                 propertyInfo.CustomConverter = (JsonConverter)Activator.CreateInstance(converterType)!;
+                propertyInfo.Set = null;
             }
         }
 
