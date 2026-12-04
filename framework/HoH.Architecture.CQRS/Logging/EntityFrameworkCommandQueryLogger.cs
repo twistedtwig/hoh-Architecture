@@ -1,6 +1,5 @@
 using HoH.Architecture.CQRS.Command;
 using HoH.Architecture.CQRS.Query;
-using System.Text.Json;
 
 namespace HoH.Architecture.CQRS.Logging
 {
@@ -30,7 +29,7 @@ namespace HoH.Architecture.CQRS.Logging
             var error = result.Error ?? string.Empty;
             try
             {
-                json = JsonSerializer.Serialize(item, itemType);
+                json = SensitiveDataJsonSerializer.Serialize(item, itemType);
             }
             catch (Exception exception)
             {
