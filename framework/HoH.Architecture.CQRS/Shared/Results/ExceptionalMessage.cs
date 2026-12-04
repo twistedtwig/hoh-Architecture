@@ -1,6 +1,5 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Text;
-using Microsoft.IdentityModel.Tokens;
 
 namespace HoH.Architecture.CQRS.Shared.Results;
 
@@ -11,17 +10,17 @@ public class ExceptionalMessage : IExceptionalMessage
 
     public ExceptionalMessage(params string[] errors)
     {
-        Errors = new ReadOnlyCollection<string>(errors);
+        Errors = new ReadOnlyCollection<string>(errors ?? Array.Empty<string>());
         StackTrace = string.Empty;
     }
 
-    public ExceptionalMessage(Exception ex, params string[] errors) :this(errors)
+    public ExceptionalMessage(Exception exception, params string[] errors) : this(errors)
     {
-        StackTrace = ex?.StackTrace ?? string.Empty;
+        StackTrace = exception?.StackTrace ?? string.Empty;
 
-        if (errors.IsNullOrEmpty())
+        if (errors == null || errors.Length == 0)
         {
-            Errors = new ReadOnlyCollection<string>(new List<string> { ex.Message });
+            Errors = new ReadOnlyCollection<string>(new List<string> { exception?.Message ?? string.Empty });
         }
     }
 
