@@ -1,4 +1,4 @@
-﻿namespace HoH.Architecture.CQRS.Logging
+namespace HoH.Architecture.CQRS.Logging
 {
     public class QueryCommandLoggingResult
     {
@@ -8,8 +8,8 @@
 
         public bool Success { get; set; }
 
-        public string Error { get; set; }
+        public string? Error { get; set; }
 
-        public Type HandlerType { get; set; }
+        public Type? HandlerType { get; set; }
     }
 }

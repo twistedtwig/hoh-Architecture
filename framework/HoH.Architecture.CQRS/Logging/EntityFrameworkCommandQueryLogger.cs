@@ -1,4 +1,4 @@
-﻿using HoH.Architecture.CQRS.Command;
+using HoH.Architecture.CQRS.Command;
 using HoH.Architecture.CQRS.Query;
 using System.Text.Json;
 
@@ -7,6 +7,7 @@ namespace HoH.Architecture.CQRS.Logging
     public class EntityFrameworkCommandQueryLogger : ICommandQueryLogging
     {
         private LoggingDbContext DbContext { get; }
+
         public EntityFrameworkCommandQueryLogger(LoggingDbContext dbContext)
         {
             DbContext = dbContext;
@@ -15,7 +16,6 @@ namespace HoH.Architecture.CQRS.Logging
         public async Task LogQueryAsync<T>(T query, QueryCommandLoggingResult result) where T : IQuery
         {
             await LogDataAsync(query, result, QueryCommandLoggingType.Query);
-
         }
 
         public async Task LogCommandAsync<T>(T command, QueryCommandLoggingResult result) where T : ICommand
@@ -25,17 +25,16 @@ namespace HoH.Architecture.CQRS.Logging
 
         private async Task LogDataAsync<T>(T item, QueryCommandLoggingResult result, QueryCommandLoggingType type)
         {
-            await using var transaction = await DbContext.Database.BeginTransactionAsync();
-
+            var itemType = item?.GetType() ?? typeof(T);
             var json = string.Empty;
-            var error = result.Error;
+            var error = result.Error ?? string.Empty;
             try
             {
-                json = JsonSerializer.Serialize(item);
+                json = JsonSerializer.Serialize(item, itemType);
             }
-            catch (Exception e)
+            catch (Exception exception)
             {
-                error += $" Unable to serialize item {typeof(T).Name}, {e.Message}";
+                error += $" Unable to serialize item {itemType.Name}, {exception.Message}";
             }
 
             DbContext.Set<LoggingEntity>().Add(new LoggingEntity
@@ -44,14 +43,13 @@ namespace HoH.Architecture.CQRS.Logging
                 ExecutionTime = result.ExecutionTime,
                 TimeSpan = result.TimeSpan,
                 Success = result.Success,
-                Error = error,
+                Error = error.Trim(),
                 ItemJson = json,
-                HandlerType = result.HandlerType.FullName,
-                ItemType = typeof(T).FullName,
+                HandlerType = result.HandlerType?.FullName ?? string.Empty,
+                ItemType = itemType.FullName ?? itemType.Name,
             });
 
             await DbContext.SaveChangesAsync();
-            await transaction.CommitAsync();
         }
     }
 }
