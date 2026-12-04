@@ -1,4 +1,4 @@
-﻿namespace HoH.Architecture.CQRS.Logging
+namespace HoH.Architecture.CQRS.Logging
 {
     public class LoggingEntity
     {
@@ -6,16 +6,18 @@
 
         public QueryCommandLoggingType Type { get; set; }
 
-        public string HandlerType { get; set; }
-        public string ItemType { get; set; }
+        public string HandlerType { get; set; } = string.Empty;
+
+        public string ItemType { get; set; } = string.Empty;
+
         public DateTime ExecutionTime { get; set; }
 
         public TimeSpan TimeSpan { get; set; }
 
         public bool Success { get; set; }
 
-        public string ItemJson { get; set; }
+        public string ItemJson { get; set; } = string.Empty;
 
-        public string Error { get; set; }
+        public string Error { get; set; } = string.Empty;
     }
 }
