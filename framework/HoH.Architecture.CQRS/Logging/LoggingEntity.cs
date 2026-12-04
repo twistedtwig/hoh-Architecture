@@ -19,5 +19,13 @@ namespace HoH.Architecture.CQRS.Logging
         public string ItemJson { get; set; } = string.Empty;
 
         public string Error { get; set; } = string.Empty;
+
+        public string? ActorId { get; set; }
+
+        public string? ActorType { get; set; }
+
+        public string? AccountId { get; set; }
+
+        public string? CorrelationId { get; set; }
     }
 }

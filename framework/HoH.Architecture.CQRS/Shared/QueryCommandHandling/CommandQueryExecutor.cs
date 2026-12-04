@@ -1,4 +1,5 @@
 using HoH.Architecture.CQRS.Command;
+using HoH.Architecture.CQRS.Context;
 using HoH.Architecture.CQRS.ExceptionHandling;
 using HoH.Architecture.CQRS.Logging;
 using HoH.Architecture.CQRS.Query;
@@ -11,17 +12,20 @@ namespace HoH.Architecture.CQRS.Shared.QueryCommandHandling
         private readonly IQueryCommandLocator _queryCommandLocator;
         private readonly ICommandQueryLogging? _logging;
         private readonly IExceptionHandler? _exceptionHandler;
+        private readonly ICommandQueryContextProvider? _contextProvider;
         private readonly TimeProvider _timeProvider;
 
         public CommandQueryExecutor(
             IQueryCommandLocator queryCommandLocator,
             ICommandQueryLogging? logging = null,
             IExceptionHandler? exceptionHandler = null,
+            ICommandQueryContextProvider? contextProvider = null,
             TimeProvider? timeProvider = null)
         {
             _queryCommandLocator = queryCommandLocator;
             _logging = logging;
             _exceptionHandler = exceptionHandler;
+            _contextProvider = contextProvider;
             _timeProvider = timeProvider ?? TimeProvider.System;
         }
 
@@ -29,6 +33,7 @@ namespace HoH.Architecture.CQRS.Shared.QueryCommandHandling
         {
             var startTime = _timeProvider.GetUtcNow().UtcDateTime;
             var startTimestamp = _timeProvider.GetTimestamp();
+            var context = _contextProvider?.GetContext();
             string? error = null;
             Type? queryHandlerType = null;
             IQueryResult<TR>? result = null;
@@ -74,6 +79,7 @@ namespace HoH.Architecture.CQRS.Shared.QueryCommandHandling
                         Success = result?.Success ?? false,
                         TimeSpan = _timeProvider.GetElapsedTime(startTimestamp),
                         HandlerType = queryHandlerType,
+                        Context = context,
                     };
 
                     await _logging.LogQueryAsync(query, loggingResult);
@@ -87,6 +93,7 @@ namespace HoH.Architecture.CQRS.Shared.QueryCommandHandling
         {
             var startTime = _timeProvider.GetUtcNow().UtcDateTime;
             var startTimestamp = _timeProvider.GetTimestamp();
+            var context = _contextProvider?.GetContext();
             string? error = null;
             Type? commandHandlerType = null;
             ICommandResult? result = null;
@@ -132,6 +139,7 @@ namespace HoH.Architecture.CQRS.Shared.QueryCommandHandling
                         Success = result?.Success ?? false,
                         TimeSpan = _timeProvider.GetElapsedTime(startTimestamp),
                         HandlerType = commandHandlerType,
+                        Context = context,
                     };
 
                     await _logging.LogCommandAsync(command, loggingResult);
