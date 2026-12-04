@@ -45,7 +45,11 @@ namespace HoH.Architecture.CQRS.Logging
                 Error = error.Trim(),
                 ItemJson = json,
                 HandlerType = result.HandlerType?.FullName ?? string.Empty,
-                ItemType = itemType.FullName ?? itemType.Name,
+                ItemType = LoggedTypeName.GetName(itemType),
+                ActorId = result.Context?.ActorId,
+                ActorType = result.Context?.ActorType,
+                AccountId = result.Context?.AccountId,
+                CorrelationId = result.Context?.CorrelationId,
             });
 
             await DbContext.SaveChangesAsync();
