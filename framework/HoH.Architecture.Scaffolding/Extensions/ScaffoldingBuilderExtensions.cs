@@ -1,5 +1,8 @@
-﻿using HoH.Architecture.CQRS.Logging;
+using HoH.Architecture.CQRS.Logging;
+using HoH.Architecture.Shared.Configuration;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace HoH.Architecture.scaffolding.Extensions
 {
@@ -7,9 +10,14 @@ namespace HoH.Architecture.scaffolding.Extensions
     {
         public static IApplicationBuilder UseHohArchitecture(this IApplicationBuilder app)
         {
-            app.CreateDatabaseRunMigrations<LoggingDbContext>();
+            var options = app.ApplicationServices.GetService<IOptions<HohArchitectureOptions>>()?.Value
+                ?? HohArchitectureOptions.Default;
 
-            //TODO any app setup should go here
+            if (options.RunLoggingMigrationsOnStartup)
+            {
+                app.CreateDatabaseRunMigrations<LoggingDbContext>();
+            }
+
             return app;
         }
     }

@@ -1,9 +1,12 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
+using HoH.Architecture.CQRS.Context;
 using HoH.Architecture.CQRS.Logging;
+using HoH.Architecture.CQRS.Replay;
 using HoH.Architecture.CQRS.Shared.QueryCommandHandling;
 using HoH.Architecture.Shared.Configuration;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace HoH.Architecture.scaffolding.Extensions
@@ -20,6 +23,14 @@ namespace HoH.Architecture.scaffolding.Extensions
         public static IServiceCollection RegisterCommandHandlers(this IServiceCollection services, ServiceLifetime lifetime, params Assembly[] assemblies)
         {
             AssemblyHelpers.RegisterCommandHandlers(services, lifetime, assemblies);
+
+            return services;
+        }
+
+        public static IServiceCollection AddCommandQueryContextProvider<T>(this IServiceCollection services, ServiceLifetime lifetime = ServiceLifetime.Scoped)
+            where T : class, ICommandQueryContextProvider
+        {
+            services.Replace(new ServiceDescriptor(typeof(ICommandQueryContextProvider), typeof(T), lifetime));
 
             return services;
         }
@@ -46,9 +57,9 @@ namespace HoH.Architecture.scaffolding.Extensions
             SetupHohArchitectureOptions(services, configureOptions);
             RegisterCommandQueryLogging<TL>(services, lifetime);
 
-            services.AddDbContext<TDb>((sp, builder) =>
+            services.AddDbContext<TDb>((serviceProvider, builder) =>
             {
-                var hohOptions = sp.GetRequiredService<IOptions<HohArchitectureOptions>>();
+                var hohOptions = serviceProvider.GetRequiredService<IOptions<HohArchitectureOptions>>();
                 builder.UseSqlServer(hohOptions.Value.CommandQueryLoggingConnectionString);
                 builder.EnableSensitiveDataLogging(hohOptions.Value.EnableSensitiveDataLogging);
             });
@@ -62,35 +73,22 @@ namespace HoH.Architecture.scaffolding.Extensions
             configureOptions?.Invoke(options);
 
             /*
-             * apply configuration from bindings.
-             * options above will have defaults
-             * the action values from initial setup will be applied on top
-             *
-             * the config method can have null values in hohOptions
+             * The action supplied here is applied first, regardless of registration order,
+             * so any bindings (configuration sections, custom configuration sources) override it.
              */
-            services.AddOptions<HohArchitectureOptions>().Configure(hohOptions =>
+            services.AddOptions<HohArchitectureOptions>();
+            if (configureOptions != null)
             {
-                if (hohOptions == null)
-                {
-                    hohOptions = options;
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(hohOptions.CommandQueryLoggingConnectionString))
-                {
-                    hohOptions.CommandQueryLoggingConnectionString = options.CommandQueryLoggingConnectionString;
-                }
-
-                hohOptions.UseServiceCollection ??= options.UseServiceCollection;
-            });
+                services.Insert(0, ServiceDescriptor.Singleton<IConfigureOptions<HohArchitectureOptions>>(
+                    new ConfigureOptions<HohArchitectureOptions>(configureOptions)));
+            }
 
             if (options.UseServiceCollection.HasValue && options.UseServiceCollection.Value)
             {
-                services.AddScoped<IQueryCommandExecutor, CommandQueryExecutor>();
-                services.AddScoped<IQueryCommandLocator, ServiceProviderQueryCommandLocator>();
+                services.TryAddScoped<IQueryCommandExecutor, CommandQueryExecutor>();
+                services.TryAddScoped<IQueryCommandLocator, ServiceProviderQueryCommandLocator>();
+                services.TryAddScoped<ICommandReplayer, CommandReplayer>();
             }
-
-            services.PostConfigure<HohArchitectureOptions>(options => { });
         }
 
         private static void RegisterCommandQueryLogging<T>(IServiceCollection services, ServiceLifetime lifetime = ServiceLifetime.Scoped)
