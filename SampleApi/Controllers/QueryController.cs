@@ -33,7 +33,7 @@ namespace SampleApi.Controllers
         {
             var query = new TestQuery("This is my message1");
 
-            var queryResult = await _queryHandler.ExecuteAsync(query);
+            var queryResult = await _queryHandler.ExecuteAsync(query, HttpContext.RequestAborted);
 
             return queryResult;
         }
@@ -46,7 +46,7 @@ namespace SampleApi.Controllers
         
             var queryHandler = _serviceProvider.GetService<IQueryHandler<TestQuery, TestQueryResult>>();
         
-            var queryResult = await queryHandler.ExecuteAsync(query);
+            var queryResult = await queryHandler.ExecuteAsync(query, HttpContext.RequestAborted);
         
             return queryResult;
         }
@@ -59,7 +59,7 @@ namespace SampleApi.Controllers
 
             var queryHandler = await _locator.LocateQueryHandlerAsync<TestQuery, TestQueryResult>();
 
-            var queryResult = await queryHandler.ExecuteAsync(query);
+            var queryResult = await queryHandler.ExecuteAsync(query, HttpContext.RequestAborted);
 
             return queryResult;
         }

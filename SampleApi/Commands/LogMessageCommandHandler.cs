@@ -11,10 +11,10 @@ namespace SampleApi.Commands
             _exampleDbContext = exampleDbContext;
         }
 
-        public async Task<ICommandResult> ExecuteAsync(LogMessageCommand command)
+        public async Task<ICommandResult> ExecuteAsync(LogMessageCommand command, CancellationToken cancellationToken)
         {
-            await _exampleDbContext.Set<Message>().AddAsync(new Message {Text = command.Message, When = DateTime.Now});
-            await _exampleDbContext.SaveChangesAsync();
+            await _exampleDbContext.Set<Message>().AddAsync(new Message {Text = command.Message, When = DateTime.Now}, cancellationToken);
+            await _exampleDbContext.SaveChangesAsync(cancellationToken);
 
             return new CommandResult(true);
         }

@@ -6,7 +6,7 @@ namespace SampleApi.Queries;
 
 public class TestMathQueryHandler : IQueryHandler<TestMathQuery, TestMathQueryResult>
 {
-    public Task<IQueryResult<TestMathQueryResult>> ExecuteAsync(TestMathQuery query)
+    public Task<IQueryResult<TestMathQueryResult>> ExecuteAsync(TestMathQuery query, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
         var result = new TestMathQueryResult { Answer = query.First + query.Second };
