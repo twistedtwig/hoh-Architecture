@@ -13,4 +13,9 @@
     {
         public long? Id { get; protected set; }
     }
+
+    public interface ICommandResultWithGuidId : ICommandResult
+    {
+        public Guid? Id { get; protected set; }
+    }
 }
