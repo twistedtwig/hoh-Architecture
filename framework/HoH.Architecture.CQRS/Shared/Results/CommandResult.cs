@@ -46,4 +46,20 @@ namespace HoH.Architecture.CQRS.Shared.Results
 
         public long? Id { get; set; }
     }
+
+    public class CommandResultWithGuidId : CommandResult, ICommandResultWithGuidId
+    {
+        public CommandResultWithGuidId(bool success) : this(success, Array.Empty<IMessage>()) { }
+
+        public CommandResultWithGuidId(bool success, params IMessage[] messages) : base(success, messages)
+        {
+        }
+
+        public CommandResultWithGuidId(bool success, Guid id, params IMessage[] messages) : base(success, messages)
+        {
+            Id = id;
+        }
+
+        public Guid? Id { get; set; }
+    }
 }
