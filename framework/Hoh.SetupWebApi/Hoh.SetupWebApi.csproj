@@ -17,7 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HoH.Architecture.CQRS\HoH.Architecture.CQRS.csproj" />
-    <ProjectReference Include="..\HoH.Architecture.scaffolding\HoH.Architecture.scaffolding.csproj" />
+    <ProjectReference Include="..\HoH.Architecture.Scaffolding\HoH.Architecture.Scaffolding.csproj" />
   </ItemGroup>
 
   <ItemGroup>
