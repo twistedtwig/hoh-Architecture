@@ -26,6 +26,27 @@ dotnet build framework.sln -p:NuGetAudit=false
 dotnet test framework.sln -p:NuGetAudit=false
 ```
 
+### Publishing to nuget.org
+
+`publish-nuget.ps1` (PowerShell 7+, at the repository root) publishes `HoH-Architecture-Shared`, `HoH-Architecture-CQRS` and `HoH-Architecture` together, at the same version, in dependency order:
+
+```powershell
+./publish-nuget.ps1 -PackOnly             # test and pack into artifacts/nuget/<version>, no publishing
+./publish-nuget.ps1 -Tag                  # publish the <Version> from the project files (2.0.0) and tag the commit v2.0.0
+./publish-nuget.ps1 -Version 2.0.1 -Tag   # publish a specific version
+```
+
+Without `-Version` it uses the `<Version>` in `HoH.Architecture.Shared.csproj`. Keep the three projects' `<Version>` values the same. Version 2.0.0 is the .NET 10 / EF Core 10 release; nuget.org has 1.0.x versions up to 1.0.100 from the old TeamCity build.
+
+It packs the current **commit** (cloned into a temporary folder), so uncommitted changes are never published. It stops if:
+- the commit has not been pushed (override with `-AllowUnpushed`);
+- the version already exists on nuget.org;
+- the version is not higher than the latest one there.
+
+It runs the tests, packs with symbols (`.snupkg`), asks for confirmation, then pushes. If a push fails part-way, run it again with the same version: packages already on nuget.org are skipped.
+
+**API key:** create one at https://www.nuget.org/account/apikeys with the **Push** scope and the glob pattern `HoH-Architecture*`. The script reads it from `-ApiKey`, else the `NUGET_API_KEY` environment variable, else a hidden prompt, and never stores it.
+
 ## Steps to setup an application / Quick start
 
 - add nuget package HOH.Architecture to the application, or add a project reference to `HoH.Architecture.Scaffolding.csproj` (e.g. when using this repository as a git submodule)

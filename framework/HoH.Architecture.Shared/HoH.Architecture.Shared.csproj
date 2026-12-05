@@ -8,12 +8,20 @@
     <PackageId>HoH-Architecture-Shared</PackageId>
     <Title>HOH Architecture Shared</Title>
     <Deterministic>false</Deterministic>
-    <AssemblyVersion>1.0.0</AssemblyVersion>
-    <Version>1.0.0</Version>
+    <AssemblyVersion>2.0.0</AssemblyVersion>
+    <Version>2.0.0</Version>
     <Authors>Jon Hawkins</Authors>
     <Product>Hoh-Architecture-Shared</Product>
     <PackageProjectUrl>https://github.com/twistedtwig/hoh-Architecture</PackageProjectUrl>
     <RepositoryUrl>https://github.com/twistedtwig/hoh-Architecture</RepositoryUrl>
+    <Description>Shared options (HohArchitectureOptions) used by the HoH-Architecture packages.</Description>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
 
 </Project>
